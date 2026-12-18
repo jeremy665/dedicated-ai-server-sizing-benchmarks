@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dedicated AI Server Sizing Benchmarks &amp; Managed Private AI VM Guide (2026)</title>
+  <meta name="description" content="Open 2026 engineering benchmarks for dedicated AI server VRAM sizing, KV-cache concurrency math, GPU vs CPU agent VMs, and SOC 2 / HIPAA single-tenant isolation." />
+  <meta name="robots" content="index, follow" />
+  <style>
+    :root { --bg: #f4f5f2; --card: #ffffff; --ink: #14191d; --muted: #46535c; --line: #cfd6d0; --copper: #b8400a; --jade: #0f6b50; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 400 16px/1.65 system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
+    main { max-width: 960px; margin: 0 auto; padding: 48px 24px 72px; }
+    .kicker { font: 700 12px/1 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--jade); }
+    h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.12; margin: 12px 0 16px; }
+    h2 { font-size: 24px; margin: 36px 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+    a { color: var(--copper); font-weight: 600; }
+    .card { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--copper); border-radius: 6px; padding: 20px 24px; margin: 20px 0; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); margin: 16px 0; font-size: 14.5px; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: #e8ebe7; font: 700 12px/1.2 ui-monospace, monospace; text-transform: uppercase; }
+    pre { background: #121619; color: #eef2ef; padding: 16px; border-radius: 6px; overflow-x: auto; font-size: 13.5px; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="kicker">OPEN INFRASTRUCTURE BENCHMARK // 2026</div>
+    <h1>Dedicated AI Server Sizing &amp; Managed Private AI VM Benchmarks</h1>
+    <p>Transparent hardware sizing formulas, VRAM concurrency models, and bare-metal DIY vs single-tenant managed AI VM engineering data maintained alongside the interactive <a href="https://dedicatedaiserver.com/">Dedicated AI Server Sizing Calculator</a>.</p>
+
+    <div class="card">
+      <strong>Interactive Browser Tool &amp; Spec Exports:</strong> Size exact VRAM, vCPU, ECC RAM, NVMe RAID-1, and DevOps hours reclaimed with local PDF and DOCX export at <a href="https://dedicatedaiserver.com/dedicated-ai-server-sizing-calculator/">dedicatedaiserver.com/dedicated-ai-server-sizing-calculator/</a>.
+    </div>
+
+    <h2>1. Dedicated AI Server Hardware Matrix</h2>
+    <table>
+      <thead>
+        <tr><th>Workload Profile</th><th>Optimal Compute Node</th><th>vCPU / ECC RAM</th><th>Primary Bottleneck</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>24/7 Autonomous Agent Fleet</td><td>Dedicated CPU-Only EPYC Linux VM</td><td>16-32 vCPU / 64-128 GB</td><td>Browser RAM &amp; systemd isolation</td></tr>
+        <tr><td>Private RAG &amp; Local OCR</td><td>1x NVIDIA L4 24 GB VRAM</td><td>16-24 vCPU / 64-128 GB</td><td>HNSW index RAM &amp; NVMe IOPS</td></tr>
+        <tr><td>Private 32B-70B LLM Inference</td><td>1x L40S 48 GB or 1x H100 80 GB</td><td>24-32 vCPU / 128-192 GB</td><td>HBM bandwidth &amp; KV-cache</td></tr>
+        <tr><td>Air-Gapped Frontier / LoRA Tuning</td><td>2x to 4x H100 80 GB NVLink</td><td>48-64 vCPU / 256-512 GB</td><td>NVLink interconnect &amp; scratch I/O</td></tr>
+      </tbody>
+    </table>
+
+    <h2>2. Key Engineering Guides</h2>
+    <ul>
+      <li><a href="https://dedicatedaiserver.com/single-tenant-ai-vm-hub/">Single-Tenant Private AI VM Hub Architecture</a>: Zero-DevOps isolated Linux VMs with WireGuard, LUKS2 NVMe, and 24/7 daemon watchdogs.</li>
+      <li><a href="https://dedicatedaiserver.com/managed-ai-server-vs-bare-metal/">Managed Dedicated AI Server vs Bare-Metal Infrastructure</a>: True setup hours, patching drag, and recovery trade-offs.</li>
+      <li><a href="https://dedicatedaiserver.com/dedicated-gpu-server-vs-cpu-agent-vm/">Dedicated GPU Server vs CPU AI Agent VM</a>: Why 80% of autonomous agent workflows waste budget on idle GPUs.</li>
+      <li><a href="https://dedicatedaiserver.com/dedicated-ai-server-security-compliance/">Dedicated AI Server Security, SOC 2 &amp; HIPAA Isolation</a>: Five-layer containment blueprint for regulated data.</li>
+      <li><a href="https://dedicatedaiserver.com/private-llm-hosting-server/">Private LLM Hosting Server Specs</a>: vLLM, SGLang, FP8, and AWQ quantization math.</li>
+      <li><a href="https://dedicatedaiserver.com/private-ai-server-autonomous-agents/">Private AI Server for 24/7 Autonomous Agents</a>: cgroups, browser pools, and scoped secret vaults.</li>
+    </ul>
+
+    <h2>3. Industry Reference Architectures</h2>
+    <ul>
+      <li><a href="https://dedicatedaiserver.com/dedicated-ai-server-for-agencies/">Digital &amp; Automation Agencies</a> | <a href="https://dedicatedaiserver.com/dedicated-ai-server-for-saas-teams/">B2B SaaS Engineering</a> | <a href="https://dedicatedaiserver.com/dedicated-ai-server-for-dev-teams/">Software &amp; Code Agent Teams</a></li>
+      <li><a href="https://dedicatedaiserver.com/dedicated-ai-server-for-finance/">Finance &amp; Accounting</a> | <a href="https://dedicatedaiserver.com/dedicated-ai-server-for-healthcare/">Healthcare (HIPAA)</a> | <a href="https://dedicatedaiserver.com/dedicated-ai-server-for-legal/">Law Firms &amp; E-Discovery</a> | <a href="https://dedicatedaiserver.com/dedicated-ai-server-for-logistics/">Logistics &amp; Supply Chain</a></li>
+    </ul>
+
+    <h2>4. Deterministic MIT CLI Package</h2>
+    <pre>npm install dedicated-ai-server-sizing
+npx dedicated-ai-server-sizing --workload inference --compute local_mid --workers 28 --compliance soc2</pre>
+  </main>
+</body>
+</html>
