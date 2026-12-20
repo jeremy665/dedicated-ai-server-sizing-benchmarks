@@ -5,6 +5,7 @@ Open engineering reference for sizing dedicated AI servers, estimating GPU VRAM 
 [Remote MCP server](#remote-mcp-server) · [Client setup](#mcp-client-setup) · [Tool arguments](#mcp-tools) · [A2A and REST](#a2a-and-rest)
 
 - Interactive Browser Sizing Calculator (PDF & DOCX Spec Export): [Dedicated AI Server Sizing Calculator](https://dedicatedaiserver.com/dedicated-ai-server-sizing-calculator/)
+- December 2026 Verified Bare-Metal GPU Rate-Card & Owned TCO Study (40 SKUs, CC-BY-4.0): [Dedicated AI GPU Server Benchmark 2026](https://dedicatedaiserver.com/bare-metal-dedicated-ai-gpu-server-benchmark-2026/)
 - Managed Single-Tenant Architecture: [Private AI VM Hub Blueprint](https://dedicatedaiserver.com/single-tenant-ai-vm-hub/)
 - Compute Topology Selection: [Dedicated GPU Server vs CPU AI Agent VM](https://dedicatedaiserver.com/dedicated-gpu-server-vs-cpu-agent-vm/)
 - Operational Cost Analysis: [Managed Dedicated AI Server vs Bare-Metal Infrastructure](https://dedicatedaiserver.com/managed-ai-server-vs-bare-metal/)
@@ -19,7 +20,7 @@ Size a server for a workload, filter hardware by available VRAM or look up isola
 
 ### Quick test with curl
 
-List the 3 tools and their input schemas in `result.tools`.
+List the 4 tools and their input schemas in `result.tools`.
 
 ```bash
 curl -fsS 'https://dedicatedaiserver.com/api/mcp' \
@@ -169,6 +170,16 @@ Look up isolation controls, setup effort and storage overhead for a compliance t
 | --- | --- | --- |
 | `compliance` | `string` | `standard`, `soc2`, `hipaa`, `airgapped` |
 
+### `query_dedicated_gpu_rate_cards`
+
+Filter 40 December 20, 2026 HTTP-200 verified bare-metal, cloud-metal, and owned dedicated AI GPU server offers across six providers (FireVM, Ucartz, Vultr, Neysa, Server Room, Wiredzone) plus colocation TCO crossover models.
+
+| Argument | Type | Allowed values |
+| --- | --- | --- |
+| `provider` | `string` | `FireVM`, `Ucartz`, `Vultr`, `Neysa`, `Server Room`, `Wiredzone` |
+| `gpu` | `string` | Substring match (e.g., `H100`, `H200`, `L40S`, `RTX PRO 6000`, `A100`, `MI355X`) |
+| `deploymentType` | `string` | `bare-metal`, `cloud-metal`, `owned` |
+
 ## A2A and REST
 
 **A2A v0.3.0** supports synchronous `message/send` over JSON-RPC at `POST https://dedicatedaiserver.com/api/a2a`.
@@ -182,6 +193,7 @@ For example, use `size-dedicated-ai-server` as the `skill` in a message data par
 | `GET /api/v1/size-server` | Calculate a server specification | `workload`, `computeMode`, `concurrentWorkers`, `compliance`, `devopsHoursPerWeek`, `horizonMonths` |
 | `POST /api/v1/size-server` | Calculate a server specification | JSON body with the `size_dedicated_ai_server` fields |
 | `GET /api/v1/gpu-tiers` | Filter hardware tiers | `minVramGb` |
+| `GET /api/v1/dedicated-rate-cards` | Filter Dec 2026 verified GPU server offers | `provider`, `gpu`, `deploymentType` |
 | `GET /api/v1/presets` | List sizing examples | None |
 
 The POST body accepts `engineerRateUsd`. The GET query accepts the six inputs listed in the table.

@@ -2,3 +2,4 @@ site_name: Dedicated AI Server Sizing Benchmarks
 site_url: https://dedicated-ai-server-sizing-benchmarks.readthedocs.io/
 nav:
   - Overview & Sizing Benchmarks: index.md
+  - Dec 2026 Bare-Metal GPU Benchmark: bare-metal-benchmark-2026.md
