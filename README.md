@@ -2,10 +2,191 @@
 
 Open engineering reference for sizing dedicated AI servers, estimating GPU VRAM and KV-cache concurrency overhead, and comparing bare-metal DIY operational toil against single-tenant managed private AI Linux VM Hubs.
 
+[Remote MCP server](#remote-mcp-server) · [Client setup](#mcp-client-setup) · [Tool arguments](#mcp-tools) · [A2A and REST](#a2a-and-rest)
+
 - Interactive Browser Sizing Calculator (PDF & DOCX Spec Export): [Dedicated AI Server Sizing Calculator](https://dedicatedaiserver.com/dedicated-ai-server-sizing-calculator/)
 - Managed Single-Tenant Architecture: [Private AI VM Hub Blueprint](https://dedicatedaiserver.com/single-tenant-ai-vm-hub/)
 - Compute Topology Selection: [Dedicated GPU Server vs CPU AI Agent VM](https://dedicatedaiserver.com/dedicated-gpu-server-vs-cpu-agent-vm/)
 - Operational Cost Analysis: [Managed Dedicated AI Server vs Bare-Metal Infrastructure](https://dedicatedaiserver.com/managed-ai-server-vs-bare-metal/)
+
+## Remote MCP server
+
+Size a server for a workload, filter hardware by available VRAM or look up isolation controls.
+
+- **Streamable HTTP** at `https://dedicatedaiserver.com/api/mcp`. No API key, account or authorization header is required.
+- **Official MCP Registry** [`com.dedicatedaiserver/sizing`](https://registry.modelcontextprotocol.io/v0.1/servers/com.dedicatedaiserver%2Fsizing/versions/latest)
+- **Glama connector** [Dedicated AI Server Sizing MCP](https://glama.ai/mcp/connectors/com.dedicatedaiserver/sizing)
+
+### Quick test with curl
+
+List the 3 tools and their input schemas in `result.tools`.
+
+```bash
+curl -fsS 'https://dedicatedaiserver.com/api/mcp' \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
+```
+
+How much memory would a mid-size inference workload need for 24 concurrent sessions?
+
+```bash
+curl -fsS 'https://dedicatedaiserver.com/api/mcp' \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  --data '{
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/call",
+    "params": {
+      "name": "size_dedicated_ai_server",
+      "arguments": {
+        "workload": "inference",
+        "computeMode": "local_mid",
+        "concurrentWorkers": 24,
+        "compliance": "soc2",
+        "devopsHoursPerWeek": 6,
+        "horizonMonths": 24,
+        "engineerRateUsd": 90
+      }
+    }
+  }'
+```
+
+Under `result.structuredContent`, the estimate is 102 GB (`result.spec.requiredVramGb`). The selected server provides 160 GB (`result.spec.vramGb`).
+
+## MCP client setup
+
+Choose one setup. If the file already has servers, merge the new entry into the existing object.
+
+### Claude Desktop
+
+In **Settings > Connectors**, add a custom connector with the URL `https://dedicatedaiserver.com/api/mcp`.
+
+For a file-based setup, make sure Node.js 22 and `npx` are on your PATH. Merge this into `claude_desktop_config.json` and restart Claude Desktop. The `mcp-remote` bridge connects over Streamable HTTP.
+
+```json
+{
+  "mcpServers": {
+    "server-sizing": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote@0.19.0",
+        "https://dedicatedaiserver.com/api/mcp",
+        "--transport",
+        "http-only"
+      ]
+    }
+  }
+}
+```
+
+### Cursor
+
+Save this in `.cursor/mcp.json` for the project and enable `server-sizing` in MCP settings.
+
+```json
+{
+  "mcpServers": {
+    "server-sizing": {
+      "url": "https://dedicatedaiserver.com/api/mcp"
+    }
+  }
+}
+```
+
+### VS Code
+
+For Copilot, add this to the workspace-root `.mcp.json` when workspace configuration is enabled, or to the user `mcp-config.json`.
+
+```json
+{
+  "mcpServers": {
+    "server-sizing": {
+      "type": "http",
+      "url": "https://dedicatedaiserver.com/api/mcp"
+    }
+  }
+}
+```
+
+For editor-managed servers in `.vscode/mcp.json`, use the `servers` key.
+
+```json
+{
+  "servers": {
+    "server-sizing": {
+      "type": "http",
+      "url": "https://dedicatedaiserver.com/api/mcp"
+    }
+  }
+}
+```
+
+### Generic Streamable HTTP client
+
+Clients that accept an MCP Registry remote object can use this JSON. In a URL-based client, select Streamable HTTP and paste the `url` value.
+
+```json
+{
+  "type": "streamable-http",
+  "url": "https://dedicatedaiserver.com/api/mcp"
+}
+```
+
+## MCP tools
+
+The live `tools/list` response marks every argument as optional and disallows extra keys. Numeric bounds are inclusive.
+
+### `size_dedicated_ai_server`
+
+Estimate vCPU, RAM, VRAM, storage, network capacity and operating effort. Use `engineerRateUsd` for the hourly cost of engineering time.
+
+| Argument | Type | Allowed values |
+| --- | --- | --- |
+| `workload` | `string` | `agents`, `inference`, `finetune`, `rag` |
+| `computeMode` | `string` | `cpu_vm`, `local_small`, `local_mid`, `local_frontier` |
+| `concurrentWorkers` | `integer` | 1 to 128 |
+| `compliance` | `string` | `standard`, `soc2`, `hipaa`, `airgapped` |
+| `devopsHoursPerWeek` | `integer` | 2 to 40 |
+| `horizonMonths` | `integer` | `12`, `24`, `36` |
+| `engineerRateUsd` | `number` | 25 to 400 |
+
+### `compare_gpu_server_tiers`
+
+Return CPU and GPU configurations with at least the requested VRAM in GB.
+
+| Argument | Type | Allowed values |
+| --- | --- | --- |
+| `minVramGb` | `number` | 0 to 1024 |
+
+### `get_compliance_controls`
+
+Look up isolation controls, setup effort and storage overhead for a compliance tier.
+
+| Argument | Type | Allowed values |
+| --- | --- | --- |
+| `compliance` | `string` | `standard`, `soc2`, `hipaa`, `airgapped` |
+
+## A2A and REST
+
+**A2A v0.3.0** supports synchronous `message/send` over JSON-RPC at `POST https://dedicatedaiserver.com/api/a2a`.
+Read the [agent card](https://dedicatedaiserver.com/.well-known/agent-card.json) for skill IDs and input modes.
+For example, use `size-dedicated-ai-server` as the `skill` in a message data part.
+
+**REST** uses `https://dedicatedaiserver.com` as its base URL. The [OpenAPI 3.1.1 specification](https://dedicatedaiserver.com/openapi.json) lists request schemas and responses.
+
+| Method and path | Purpose | Query parameters or body |
+| --- | --- | --- |
+| `GET /api/v1/size-server` | Calculate a server specification | `workload`, `computeMode`, `concurrentWorkers`, `compliance`, `devopsHoursPerWeek`, `horizonMonths` |
+| `POST /api/v1/size-server` | Calculate a server specification | JSON body with the `size_dedicated_ai_server` fields |
+| `GET /api/v1/gpu-tiers` | Filter hardware tiers | `minVramGb` |
+| `GET /api/v1/presets` | List sizing examples | None |
+
+The POST body accepts `engineerRateUsd`. The GET query accepts the six inputs listed in the table.
+
+[Show servers with at least 48 GB of VRAM](https://dedicatedaiserver.com/api/v1/gpu-tiers?minVramGb=48)
 
 ## 1. VRAM & KV-Cache Sizing Equations
 
